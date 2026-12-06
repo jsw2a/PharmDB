@@ -1,0 +1,105 @@
+name: Update FDA Orange Book data
+
+on:
+  schedule:
+    # Every Monday at 07:23 UTC.
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the FDA file has not changed
+        type: boolean
+        default: false
+
+# Scheduled and manual updates are OFF unless the repository variable
+# DATA_UPDATES_ENABLED is set to "true" (Settings -> Secrets and variables ->
+# Actions -> Variables). With the variable unset, runs start but the jobs are
+# skipped: nothing is downloaded, committed, or deployed.
+
+# No permissions by default; each job asks for only what it needs.
+permissions: {}
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: vars.DATA_UPDATES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # commit the refreshed dataset to main
+    outputs:
+      changed: ${{ steps.pipeline.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Downloads the FDA ZIP, compares its checksum with public/data/meta.json,
+      # and only when it differs parses, validates and swaps in the new dataset.
+      # On any failure the step exits non-zero and public/data is untouched.
+      - name: Check FDA and rebuild dataset
+        id: pipeline
+        run: npm run data:update -- ${{ inputs.force && '--force' || '' }}
+
+      # Gate 1: an independent verifier (Python, shares no code with the
+      # pipeline) reconciles every published record with the FDA file just
+      # downloaded, checks code definitions against FDA's lists, and checks
+      # that FDA's landing page links to that same file (the pipeline itself
+      # downloads a fixed URL, so a moved link cannot go unnoticed). Any
+      # failure stops the run before anything is committed. It also runs when
+      # nothing changed, so the live dataset is re-audited weekly. Its report
+      # is committed with a new dataset and shown on the site's Methodology
+      # page ("Data integrity").
+      - name: Independent verification against the FDA file
+        env:
+          ZIP_PATH: ${{ steps.pipeline.outputs.zip_path }}
+        run: python3 -I scripts/verify_dataset.py --zip "$ZIP_PATH" --check-latest --report public/data/verification.json
+
+      # Gate 2: the full test suite (including the published-data checks) and
+      # a production build must pass before anything is committed.
+      - name: Test new dataset
+        if: steps.pipeline.outputs.changed == 'true'
+        run: npm test
+      - name: Build site with new dataset
+        if: steps.pipeline.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Commit dataset
+        if: steps.pipeline.outputs.changed == 'true'
+        env:
+          FILE_NAME: ${{ steps.pipeline.outputs.file_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git commit -m "data: update Orange Book dataset (${FILE_NAME:-FDA file})"
+          git push origin HEAD:main
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-report
+          path: public/data/verification.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    # A called workflow can use at most the permissions granted here.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: main

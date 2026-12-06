@@ -1,0 +1,199 @@
+{
+ "verifier": "scripts/verify_dataset.py",
+ "verifiedAt": "2026-12-06T16:06:50+00:00",
+ "ranIn": {
+  "kind": "local",
+  "url": null
+ },
+ "result": "PASS",
+ "summary": {
+  "PASS": 21,
+  "FAIL": 0,
+  "WARNING": 1,
+  "NOT VERIFIED": 0
+ },
+ "latestRelease": {
+  "checkedAt": "2026-12-06T16:06:47+00:00",
+  "pageUrl": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
+  "fileName": "EOBZIP_2026_10.zip",
+  "sha256": "d4dbc9d85df4fbd78c5e448f130a55b05054f529d2054a46df10735437792241",
+  "matchesPublished": true
+ },
+ "source": {
+  "fileName": "EOBZIP_2026_10.zip",
+  "sha256": "d4dbc9d85df4fbd78c5e448f130a55b05054f529d2054a46df10735437792241",
+  "matchesPublished": true
+ },
+ "whitespaceTrimmed": {
+  "products": 35,
+  "patents": 0,
+  "exclusivities": 0
+ },
+ "reconciliation": {
+  "products": {
+   "fda": 48990,
+   "published": 48990,
+   "matched": 48990,
+   "missing": 0,
+   "unexpected": 0
+  },
+  "patent rows": {
+   "fda": 22599,
+   "published": 22599,
+   "matched": 22599,
+   "missing": 0,
+   "unexpected": 0
+  },
+  "exclusivity rows": {
+   "fda": 2462,
+   "published": 2462,
+   "matched": 2462,
+   "missing": 0,
+   "unexpected": 0
+  }
+ },
+ "fdaDuplicateRows": {
+  "patents": 0,
+  "exclusivities": 74
+ },
+ "pediatric": {
+  "pedRows": 2343,
+  "withoutBasePatent": 0,
+  "notBasePlusSixMonths": 0
+ },
+ "codeDefinitionsCheck": {
+  "checkedAt": "2026-12-06T16:06:49+00:00",
+  "verified": true
+ },
+ "codeDefinitions": {
+  "patent use code": {
+   "published": 2865,
+   "fdaList": 4660,
+   "differing": 0,
+   "notOnFdaList": 0,
+   "omitted": 0,
+   "usedWithoutFdaDefinition": 0
+  },
+  "exclusivity code": {
+   "published": 497,
+   "fdaList": 2103,
+   "differing": 0,
+   "notOnFdaList": 0,
+   "omitted": 0,
+   "usedWithoutFdaDefinition": 0
+  }
+ },
+ "datasetProcessedAt": "2026-12-06T15:18:43.501Z",
+ "checks": [
+  {
+   "check": "published orangebook.json decodes",
+   "status": "PASS",
+   "detail": "48990 products, 22599 patent rows, 2462 exclusivity rows"
+  },
+  {
+   "check": "schema version matches meta.json",
+   "status": "PASS",
+   "detail": "orangebook.json 1, meta.json 1"
+  },
+  {
+   "check": "FDA ZIP checksum and size match meta.json",
+   "status": "PASS",
+   "detail": "sha256 d4dbc9d85df4\u2026"
+  },
+  {
+   "check": "published dataset is the file FDA's Orange Book data page links to now",
+   "status": "PASS",
+   "detail": "FDA links EOBZIP_2026_10.zip (sha256 d4dbc9d85df4\u2026, Last-Modified Fri, 13 Nov 2026 16:03:15 GMT); published EOBZIP_2026_10.zip (sha256 d4dbc9d85df4\u2026)"
+  },
+  {
+   "check": "FDA ZIP readable with documented layout",
+   "status": "PASS",
+   "detail": "48990 product rows, 22599 patent rows, 2462 exclusivity rows (fields with surrounding whitespace trimmed: products 35, patents 0, exclusivity 0)"
+  },
+  {
+   "check": "products: every published record equals an FDA record (and vice versa)",
+   "status": "PASS",
+   "detail": "FDA 48990, published 48990, missing 0, not in FDA source 0"
+  },
+  {
+   "check": "patent rows: every published record equals an FDA record (and vice versa)",
+   "status": "PASS",
+   "detail": "FDA 22599, published 22599, missing 0, not in FDA source 0"
+  },
+  {
+   "check": "exclusivity rows: every published record equals an FDA record (and vice versa)",
+   "status": "PASS",
+   "detail": "FDA 2462, published 2462, missing 0, not in FDA source 0"
+  },
+  {
+   "check": "product keys (type + application + product no.) unique in FDA source and published data",
+   "status": "PASS",
+   "detail": "0 duplicate keys"
+  },
+  {
+   "check": "exact duplicate rows in FDA source (carried through unchanged)",
+   "status": "WARNING",
+   "detail": "patent 0, exclusivity 74"
+  },
+  {
+   "check": "every patent and exclusivity row links to a listed product",
+   "status": "PASS",
+   "detail": "0 patent and 0 exclusivity rows without a product"
+  },
+  {
+   "check": "application identifiers well-formed (N/A, 6-digit application, 3-digit product)",
+   "status": "PASS",
+   "detail": "0 malformed"
+  },
+  {
+   "check": "patents listed only for NDAs",
+   "status": "PASS",
+   "detail": "0 patent rows on ANDAs"
+  },
+  {
+   "check": "patent numbers well-formed",
+   "status": "PASS",
+   "detail": "0 unusual, e.g. []"
+  },
+  {
+   "check": "*PED rows reconciled (pediatric exclusivity attached to listed patents)",
+   "status": "PASS",
+   "detail": "2343 *PED rows; 0 without the base patent listed on the same product; 0 whose date is not exactly base + 6 months (FDA data, reported only)"
+  },
+  {
+   "check": "meta.json counts equal independent recount",
+   "status": "PASS",
+   "detail": "products=48990, applications=27493, ndaApplications=5551, andaApplications=21942, patentRows=22599, distinctPatents=6582, exclusivityRows=2462, ingredients=2764"
+  },
+  {
+   "check": "meta.json latest approval / patent submission dates",
+   "status": "PASS",
+   "detail": "2026-11-10 / 2026-11-12"
+  },
+  {
+   "check": "therapeutic equivalence codes well-formed",
+   "status": "PASS",
+   "detail": "21 distinct codes, base codes ['AA', 'AB', 'AN', 'AO', 'AP', 'AT', 'BC', 'BD', 'BP', 'BS', 'BX']"
+  },
+  {
+   "check": "codes.json lists only patent use codes referenced by the data",
+   "status": "PASS",
+   "detail": "0 unreferenced"
+  },
+  {
+   "check": "patent use code definitions identical to FDA's list",
+   "status": "PASS",
+   "detail": "2865 published, FDA lists 4660; differing 0, not on FDA list 0, used but omitted 0"
+  },
+  {
+   "check": "exclusivity code definitions identical to FDA's list",
+   "status": "PASS",
+   "detail": "497 published, FDA lists 2103; differing 0, not on FDA list 0, used but omitted 0"
+  },
+  {
+   "check": "dashboard figures recomputed",
+   "status": "PASS",
+   "detail": "as of 2026-12-06: unexpired patents 6248, NDAs with unexpired patent 1310, NDAs with unexpired exclusivity 578"
+  }
+ ]
+}

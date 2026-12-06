@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Raw FDA downloads (re-downloadable; processed data lives in public/data)
+data/raw/
+public/data.staging/
+public/data.previous/
+
+# Testing
+coverage/
+test-results/
+playwright-report/
+
+# Misc
+.DS_Store
+*.log
+__pycache__/
+*.tsbuildinfo
+.env
+.env.*
+
+# Local list of personal terms for the disclosure scan (never commit)
+publication/personal-terms.txt
