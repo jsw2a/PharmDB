@@ -76,7 +76,11 @@ export function MethodologyPage() {
                 equivalence code descriptions and terminology.
               </li>
             </ul>
-            <p>Orange Book content is a work of the U.S. government and is in the public domain.</p>
+            <p>
+              FDA states that the content of its website is in the public domain unless otherwise noted. Patent use code
+              descriptions are written by drug sponsors and published by FDA. Sources, terms, and open questions are documented
+              in the <ExternalLink href={`${REPO_URL}/blob/main/NOTICE.md`}>data notice</ExternalLink>.
+            </p>
 
             <h2 id="dataset" className="scroll-mt-24">Current dataset</h2>
             {meta ? (

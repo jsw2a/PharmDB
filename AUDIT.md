@@ -241,3 +241,18 @@ All of the following were run locally on a fresh export of the allowlisted files
 | Disclosure scan of the files, PNG metadata, built site, and commit message | PASS, no findings (the only e-mail addresses in the built site are third-party authors' addresses inside license texts, which must be reproduced) |
 
 Not verified until the repository is public and the variables are set: the GitHub Pages deployment, the scheduled and manual data-update runs on GitHub, and a verification report produced in GitHub Actions.
+
+## 12. Final release review
+
+A final review of privacy, security, licensing, and presentation, done before the repository was made public. Data processing and display logic did not change, so the data audit above was not repeated.
+
+| Change | Why |
+| --- | --- |
+| Workflows check out code with `persist-credentials: false`; the data update passes its write token only to the commit step | Third-party npm code in the update job no longer has the write token on disk |
+| GitHub logo in the header replaced by a plain text link; screenshots and social preview regenerated | Avoids relying on GitHub's logo terms |
+| Wording on the site and in the docs no longer calls all Orange Book content a "U.S. government work"; `NOTICE.md` documents a redistribution review of the code definitions (section 2 there) | Patent use code text is written by drug sponsors; the review's conclusion is stated as a judgment, not a legal certainty |
+| The home page and page metadata no longer say "updated automatically" | Automated updates have not yet run in production |
+| README shortened to a project introduction; the detail moved to `docs/technical-overview.md` | Presentation |
+| Disclosure scan: telephone-number pattern added; personal terms matched as whole words | Fewer false negatives and false positives |
+
+Results (local, on the final files): lint and type-check pass; 83/83 unit tests; 49 browser tests passed and 3 skipped by design (desktop and mobile, axe WCAG 2.1 AA); `npm audit` 0 vulnerabilities; the README and technical-overview Mermaid diagrams render; all relative links in the documentation resolve. The disclosure scan of the files, every commit and its metadata, the built website, and the CI logs found no personal information. The only CI log matches were GitHub's own runner paths, its temporary-directory identifiers, and the staging repository's name.

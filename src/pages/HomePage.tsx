@@ -71,8 +71,8 @@ export function HomePage() {
             </h1>
             <p className="mt-5 text-lg leading-8 text-navy-100">
               Search approved drug products, listed patents, and regulatory exclusivities from FDA&rsquo;s{' '}
-              <em>Approved Drug Products with Therapeutic Equivalence Evaluations</em>, refreshed automatically from the
-              official data files.
+              <em>Approved Drug Products with Therapeutic Equivalence Evaluations</em>, built from the official
+              data files.
             </p>
           </div>
           <div className="mt-8 max-w-4xl">

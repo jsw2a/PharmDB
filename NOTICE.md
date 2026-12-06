@@ -23,14 +23,24 @@ The same page says FDA prefers links to copies, and recommends that a copy "list
 
 **No endorsement.** PharmDB is an independent project. It is not affiliated with, reviewed by, or endorsed by FDA or the U.S. government.
 
-## 2. Open questions about redistribution (not resolved)
+## 2. Redistribution review of the code definitions
 
-These points were reviewed but **not resolved**, and permission is not assumed for them:
+This review was carried out on 2026-12-06 from FDA's own publications. It is not a legal opinion, and the questions below are **not definitively resolved**.
 
-1. **Code lists on `accessdata.fda.gov`.** The policy quoted above names `www.fda.gov`. The patent use code and exclusivity code lists are served from `www.accessdata.fda.gov`, an FDA host the quoted sentence does not name. No separate terms for that host were found. Works of the U.S. government are generally not subject to copyright in the United States (17 U.S.C. § 105), but this was not confirmed for these pages specifically.
-2. **Patent use code text is written by drug sponsors.** Patent use code descriptions originate in patent information submitted to FDA by NDA holders; FDA publishes them. Text authored by private companies is not automatically a U.S. government work. PharmDB reproduces it verbatim and unmodified, with attribution, but its copyright status was not determined.
-3. **Trade names and company names** in the data (for example product trade names and applicant names) may be trademarks of their owners. They appear only to identify products as FDA lists them; no affiliation or endorsement is implied.
-4. **Data outside the United States.** The public-domain status described above is a U.S. rule; the status of the material in other countries was not reviewed.
+**What was found**
+
+- **Same text on `www.fda.gov`.** FDA's *Orange Book Annual Edition* (46th edition, 2026, <https://www.fda.gov/media/71474/download>) prints the patent use code and exclusivity code definitions in its "Patent and Exclusivity Terms" addendum. Of the 2,865 patent use code definitions PharmDB publishes, 2,595 appear in that edition; the other 270 are codes FDA created after January 2026. FDA's monthly *Cumulative Supplement* (<https://www.fda.gov/media/72973/download>) refers readers to the `accessdata.fda.gov` lists as "the current complete list" of these terms.
+- **`accessdata.fda.gov` is an FDA host.** Its code-list pages link to the same FDA *Website Policies* page quoted above. No copyright notice was found on those pages, in the Annual Edition, or in the Cumulative Supplement.
+- **Patent use code text comes from drug sponsors.** The Annual Edition says patent information "as provided by the NDA holder on Form FDA 3542, will be published in the Orange Book" (21 CFR 314.53). The descriptions are short statements of approved uses that sponsors must supply so that FDA can publish them.
+
+**Assessment and decision.** FDA publishes these definitions on `www.fda.gov` as part of the Orange Book, and FDA's stated policy places that content in the public domain unless otherwise noted. That supports redistribution with attribution. The remaining question is narrow. FDA's policy cannot waive rights that a sponsor might hold in text it wrote, and no FDA statement specifically about copyright in use code text was found. Because the descriptions are short, factual, and supplied for mandatory publication, this residual risk is judged to be **low but not zero**. PharmDB therefore keeps the definitions verbatim and unmodified, credits FDA as the source, links to FDA's official lists, and shows "Definition not published" whenever FDA publishes no definition.
+
+**Conservative alternative, not adopted.** If this is ever judged insufficient, PharmDB can show only the factual codes (for example `U-3193`) and link each one to FDA's official list. That would mean dropping `patentUseCodes` from `public/data/codes.json`, removing the code-list download from the pipeline, and adding a validation check so that automated updates cannot bring the text back. Exclusivity code definitions could be kept: they describe exclusivities that FDA itself determines, although who drafted each description was not established.
+
+**Other points**
+
+1. **Trade names and company names** in the data may be trademarks of their owners. They appear only to identify products as FDA lists them; no affiliation or endorsement is implied.
+2. **Outside the United States**, the public-domain status described above is a U.S. rule. The status of the material in other countries was not reviewed.
 
 ## 3. Limitations of the data
 
@@ -52,6 +62,6 @@ The minified bundle does not keep license comments, so every build writes `THIRD
 
 Development tools (Vite, TypeScript, ESLint, Tailwind CSS, Vitest, Playwright, axe-core, and their dependencies) are used to build and test the site but are not distributed in it. Their licenses (MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, MPL-2.0 for axe-core and lightningcss, and CC-BY-4.0 for the caniuse-lite data) apply to anyone installing them from npm.
 
-**Icons.** The PharmDB logo, the menu icon, and the favicon are original inline SVG drawings made for this project and are covered by the MIT License. The small GitHub mark used in the "GitHub" link is GitHub's logo; it is used only to link to this project's GitHub repository. Its use is governed by GitHub's logo guidelines, not by the MIT License, and it should be reviewed against those guidelines before publication.
+**Icons.** The PharmDB logo, the menu icon, and the favicon are original inline SVG drawings made for this project and are covered by the MIT License. The site links to GitHub with a plain text link; no GitHub logo is used.
 
 **Screenshots** in `docs/screenshots/` are captures of PharmDB itself showing FDA data.

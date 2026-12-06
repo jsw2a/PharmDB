@@ -14,6 +14,7 @@ NOTICE.md
 README.md
 docs/data-pipeline.md
 docs/social-preview.png
+docs/technical-overview.md
 docs/screenshots/analytics.png
 docs/screenshots/application.png
 docs/screenshots/compare.png

@@ -15,7 +15,9 @@
  *   - configuration of the previous hosting setup (database and account ids);
  *   - local file-system paths;
  *   - strings that look like credentials;
- *   - any term listed in --terms FILE (one per line, case-insensitive). Keep
+ *   - telephone numbers (North American format);
+ *   - any term listed in --terms FILE (one per line, case-insensitive, matched
+ *     as a whole word so that e.g. a short term does not match inside a drug name). Keep
  *     that file outside the repository: it holds the personal details to look for.
  *
  * Findings are printed masked (pattern name, file, line, first characters only)
@@ -33,6 +35,7 @@ const PATTERNS = [
   ['workflow run reference', /\/actions\/runs\/\d+|\brun \d{9,}\b/g],
   ['private repository name', /PharmDB-(?:showcase|private-archive)\b/gi],
   ['previous hosting configuration', /\bwrangl[e]r\.toml\b|\bd1_databases\b|\bdatabase_id\b|\baccount_id\b/g],
+  ['telephone number', /(?<![\w.-])(?:\+1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w.-])/g],
   ['UUID (possible private identifier)', /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi],
   ['local file path', /\/home\/[a-z][\w.-]*\/|\/root\/|\/tmp\/claude|[A-Za-z]:\\Users\\|\/Users\/[a-z][\w.-]*\//g],
   [
@@ -110,7 +113,9 @@ function scanText(label, text, patterns, findings) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const patterns = [...PATTERNS, ...args.terms.map((t, i) => [`personal term #${i + 1}`, new RegExp(escapeRe(t), 'gi')])];
+/** Whole-word match: a boundary is required wherever the term starts or ends with a letter or digit. */
+const termRe = (t) => new RegExp(`${/^\w/.test(t) ? '(?<![A-Za-z0-9])' : ''}${escapeRe(t)}${/\w$/.test(t) ? '(?![A-Za-z0-9])' : ''}`, 'gi');
+const patterns = [...PATTERNS, ...args.terms.map((t, i) => [`personal term #${i + 1}`, termRe(t)])];
 const findings = [];
 let files = 0;
 let pngs = 0;

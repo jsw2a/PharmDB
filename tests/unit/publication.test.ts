@@ -52,6 +52,7 @@ describe('disclosure scan', () => {
     ['workflow run link', `https://github.com/o/r/actions/${'runs'}/123456789`, 'workflow run reference'],
     ['hosting configuration', `[[d1_${'databases'}]]`, 'previous hosting configuration'],
     ['local path', `built in /${'home'}/someone/project/`, 'local file path'],
+    ['telephone number', `call (434) ${'555'}-0100`, 'telephone number'],
     ['token', `token ghp_${'a'.repeat(36)}`, 'credential-like string'],
   ])('flags a %s, masked', (_label, text, pattern) => {
     const r = scan({ 'docs/x.md': `ok\n${text}\n` });
@@ -62,7 +63,7 @@ describe('disclosure scan', () => {
 
   it('flags personal terms from a separate file, and PNG text metadata', () => {
     const terms = path.join(mkdtempSync(path.join(tmpdir(), 'pharmdb-terms-')), 'terms.txt');
-    writeFileSync(terms, '# comment\nJane Example\n');
+    writeFileSync(terms, '# comment\nJane Example\nlva\n');
     const chunk = (type: string, data: Buffer) => {
       const len = Buffer.alloc(4);
       len.writeUInt32BE(data.length);
@@ -74,9 +75,11 @@ describe('disclosure scan', () => {
       chunk('tEXt', Buffer.from('Comment\0hello', 'latin1')),
       chunk('IEND', Buffer.alloc(0)),
     ]);
-    const r = scan({ 'README.md': 'by jane example\n', 'shot.png': png }, ['--terms', terms]);
+    // Terms match whole words only: "lva" must not match inside "valvastatin".
+    const r = scan({ 'README.md': 'by jane example\nvalvastatin\n', 'shot.png': png }, ['--terms', terms]);
     expect(r.code).toBe(1);
     expect(r.out).toContain('personal term #1: ');
+    expect(r.out).not.toContain('personal term #2: ');
     expect(r.out).toContain('PNG metadata chunk: ');
   });
 });

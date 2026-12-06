@@ -27,7 +27,7 @@ Run `npm run lint && npm run typecheck && npm test` before committing; run `npm 
 - `src/context/` — `DataContext` (loads `meta.json`, then `orangebook.json` + `codes.json` versioned by checksum) and `CompareContext` (localStorage, max 4).
 - `src/pages/` — Home, Search, Application, Compare, Analytics, Methodology. Routes are hash-based (`HashRouter`) so deep links work on GitHub Pages.
 - `src/components/` — `Layout`, `ui.tsx` (badges, notices, `WithData` loading gate), `charts.tsx` (SVG column chart, bar list, tables), `Timeline.tsx`, `SearchBox.tsx`.
-- `scripts/update-data.ts` — pipeline; see `docs/data-pipeline.md`.
+- `scripts/update-data.ts` — pipeline; see `docs/data-pipeline.md`. `docs/technical-overview.md` holds the detail behind the short README; keep the README brief.
 - `scripts/verify_dataset.py` — independent verifier (Python stdlib). Must never import or mirror pipeline code; it is the second implementation that catches pipeline bugs. Tested by `tests/unit/verifier.test.ts` and `e2e/data-accuracy.spec.ts`.
 - `scripts/third-party-notices.ts` — Vite plugin that writes `dist/THIRD-PARTY-NOTICES.txt` (license texts of bundled runtime packages; the build fails if a bundled package is not covered).
 - `scripts/disclosure-scan.mjs`, `scripts/publication-export.mjs`, `publication/allowlist.txt` — publication safeguards: only allowlisted files are published, and they are scanned for personal or private information first. Never put personal details in the repository; the scan's personal terms live in an untracked file.
