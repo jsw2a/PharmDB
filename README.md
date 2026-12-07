@@ -1,31 +1,43 @@
 # PharmDB
 
-**Pharmaceutical intelligence, simplified.** A fast, verifiable research interface for the FDA Orange Book.
+Search, compare and analyze FDA Orange Book drug products, patents and exclusivities.
 
-**Website:** https://jsw2a.github.io/PharmDB/
-
-PharmDB makes FDA's *Approved Drug Products with Therapeutic Equivalence Evaluations* (the Orange Book) easy to search and explore. It covers every listed NDA and ANDA product, patent, and exclusivity. The site is static and runs entirely in the browser, with no server, account, or tracking. Every value it shows comes from FDA's official data files.
+**Live site:** [jsw2a.github.io/PharmDB](https://jsw2a.github.io/PharmDB/) (27,493 applications; checked weekly for new FDA releases)
 
 ![PharmDB home page](docs/screenshots/home.png)
 
+## The problem
+
+The FDA Orange Book lists approved drugs, their therapeutic equivalence ratings, and the patents and exclusivities that protect them. FDA publishes it as three linked text files plus separate code-definition lists, so the full picture for one drug means joining files and looking up codes. PharmDB joins them into one searchable site that runs entirely in the browser, with no server, account or tracking. Every value comes from FDA's files.
+
 ## Features
 
-- **Search** about 27,500 applications by drug, ingredient, applicant, application number, or patent number, with filters for type, status, route, and dosage form.
-- **Application pages** with products, therapeutic equivalence codes, listed patents, and exclusivities, plus FDA's official code definitions.
-- **Expiration timelines** for patents, pediatric exclusivity, and regulatory exclusivities. These are listed dates, not predictions of generic entry.
-- **Side-by-side comparison** of up to four applications.
-- **Analytics dashboard** with a data table behind every chart.
-- **Methodology page** showing the exact FDA file, its checksum, and the verification results behind the current data.
+- **Search** by drug, ingredient, applicant, application or patent number, filtered by type, status, route and dosage form
+- **Application pages** with every product, equivalence code, patent and exclusivity, and FDA's definition of each code
+- **Expiration timelines** showing listed dates, never predicted generic entry dates
+- **Side-by-side comparison** of up to four applications, shareable by link
+- **Analytics dashboard** with a data table behind every chart
+- **Methodology page** showing the FDA file, its checksum and the latest verification results
+- Responsive and keyboard-accessible (WCAG 2.1 AA, tested on desktop and phone)
 
-![Application page for Eliquis with its patent and exclusivity timeline](docs/screenshots/application.png)
+## Verified results
 
-## Verified against FDA's data
+- **Every record matches FDA.** A separately written Python verifier reconciles all 48,990 products, 22,599 patent rows and 2,462 exclusivity rows with FDA's file (0 missing, 0 altered) and confirms every code definition matches FDA's lists.
+- **Invented definitions removed.** The previous version hard-coded its own code meanings, some wrong: it showed use code U-1 as "treatment of cancer"; FDA defines it as "prevention of pregnancy". Definitions now come only from FDA.
+- **Display errors fixed.** An audit of 31 applications on the rendered site found definitions cut short at a `<` sign (such as "eGFR<60"), and patent flags that apply to some strengths shown for all of them (19 listings). Both are fixed and covered by tests.
+- **Fail-safe weekly updates.** GitHub Actions downloads FDA's file, then validates, verifies, tests, builds, commits and redeploys. If any check fails, nothing is published. The first run passed every step on December 7, 2026.
 
-- **Independent verifier.** A separate Python implementation that shares no code with the data pipeline reconciled all 48,990 products, 22,599 patent rows, and 2,462 exclusivity rows one-for-one with FDA's October 2026 file. It found 0 missing or altered records.
-- **Rendered-page audit.** 31 applications were checked against FDA's raw files on the rendered site. The audit found and fixed display defects, such as truncated use code definitions ([AUDIT.md](AUDIT.md)).
-- **Weekly updates.** A GitHub Actions workflow checks FDA every Monday, verifies any new release before publishing it, and redeploys the site. If any check fails, the previous dataset is kept. Its first run on GitHub (started manually on December 7, 2026) downloaded FDA's file, passed every record-level check, committed the result, and redeployed the site.
+Details: [Audit](AUDIT.md) · [Data pipeline](docs/data-pipeline.md)
 
 ## How it works
+
+| | |
+| --- | --- |
+| **Data pipeline** | TypeScript on Node.js: strict parsing and validation into a committed JSON dataset |
+| **Verifier** | Python standard library: an independent second implementation |
+| **Web app** | React 19, TypeScript, Vite, Tailwind CSS and hand-built SVG charts; search runs in the browser |
+| **Testing** | 83 Vitest unit tests; Playwright browser tests with axe accessibility checks |
+| **Hosting** | GitHub Pages via GitHub Actions |
 
 ```mermaid
 flowchart LR
@@ -33,35 +45,49 @@ flowchart LR
   PIPE --> VERIFY["Independent verifier"]
   VERIFY --> DATA["Committed JSON dataset"]
   DATA --> SITE["Static site on GitHub Pages"]
-  SITE --> USER["Browser: search, timelines, analytics"]
 ```
 
-**Stack:** React 19, TypeScript, Vite, Tailwind CSS, and hand-built SVG charts. The data pipeline is TypeScript on Node.js, and the verifier is Python (standard library only). Tests use Vitest and Playwright with axe accessibility checks (WCAG 2.1 AA), and GitHub Actions handles CI and deployment.
+## Screenshots
+
+| Patent and exclusivity timeline | Comparing applications | Phone |
+| --- | --- | --- |
+| ![Patent and exclusivity timeline for Eliquis, with the note that listed dates are not generic entry dates](docs/screenshots/timeline.png) | ![Eliquis, Ozempic and Crestor compared side by side](docs/screenshots/compare.png) | ![Eliquis application page on a phone](docs/screenshots/mobile-application.png) |
+
+## How this was built
+
+PharmDB was built through human-directed, AI-assisted development.
+
+- **Project owner (jsw2a):** defined the project and wrote the brief for the rebuild, required independent verification against FDA's own files, directed the data audit, set the privacy and licensing standards, and approved the release.
+- **AI assistance:** Anthropic's Claude Code wrote the code, ran the audits and tests, and drafted the documentation, under that direction and review.
+
+The audit was AI-assisted, not a third-party certification. See [Development history](DEVELOPMENT.md).
 
 ## Run locally
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open http://localhost:5173/PharmDB/. The committed dataset is used, so no download is needed.
-
-## How it was built
-
-PharmDB was built with an AI coding agent (Claude Code), directed and reviewed by the repository owner (jsw2a). The data audit was also AI-assisted; it is not a third-party certification. [DEVELOPMENT.md](DEVELOPMENT.md) and [AUDIT.md](AUDIT.md) record what was done and what remains unverified.
+Then open http://localhost:5173/PharmDB/. The committed dataset is used; no download is needed.
 
 ## Documentation
 
-- [Technical overview](docs/technical-overview.md): architecture, features, commands, deployment
-- [Data pipeline](docs/data-pipeline.md): sources, validation, verification, automation, failure handling
+- [Technical overview](docs/technical-overview.md): architecture, commands, testing, deployment
+- [Data pipeline](docs/data-pipeline.md): sources, validation, automation, failure handling
 - [Audit](AUDIT.md) and [development history](DEVELOPMENT.md)
-- [Data notice](NOTICE.md): FDA sources, terms, limitations, third-party licenses
+- [Data notice](NOTICE.md): FDA sources, terms, third-party licenses
 
-## License
+## Limitations
 
-The code is under the [MIT License](LICENSE), copyright jsw2a. The FDA data and third-party material are not covered by that license; see [NOTICE.md](NOTICE.md).
+- The data is as current as FDA's latest data file; FDA's online Orange Book can include later changes.
+- Listed patent and exclusivity dates do not predict when a generic will reach the market.
+- Biological products are not in the Orange Book (see FDA's *Purple Book*).
+- GitHub's servers could not reach FDA's data files page, so the "is this FDA's latest file?" check shows as not verified there. The file itself is verified every week.
+- PharmDB checks that it matches FDA's data; it cannot detect errors in FDA's data.
 
-PharmDB is not affiliated with or endorsed by FDA. It is not medical, legal, or investment advice.
+## Disclaimer and license
+
+PharmDB is independent, not affiliated with or endorsed by FDA, and not medical, legal or investment advice. The code is under the [MIT License](LICENSE), copyright jsw2a. FDA data and third-party material are not covered by that license; see [NOTICE.md](NOTICE.md).
