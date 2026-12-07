@@ -1,23 +1,24 @@
 {
  "verifier": "scripts/verify_dataset.py",
- "verifiedAt": "2026-12-06T16:06:50+00:00",
+ "verifiedAt": "2026-12-07T02:08:22+00:00",
  "ranIn": {
-  "kind": "local",
-  "url": null
+  "kind": "github-actions",
+  "workflow": "Update FDA Orange Book data",
+  "url": "https://github.com/jsw2a/PharmDB/actions/runs/47733504643"
  },
  "result": "PASS",
  "summary": {
-  "PASS": 21,
+  "PASS": 20,
   "FAIL": 0,
   "WARNING": 1,
-  "NOT VERIFIED": 0
+  "NOT VERIFIED": 1
  },
  "latestRelease": {
-  "checkedAt": "2026-12-06T16:06:47+00:00",
+  "checkedAt": "2026-12-07T02:08:20+00:00",
   "pageUrl": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
-  "fileName": "EOBZIP_2026_10.zip",
-  "sha256": "d4dbc9d85df4fbd78c5e448f130a55b05054f529d2054a46df10735437792241",
-  "matchesPublished": true
+  "fileName": null,
+  "sha256": null,
+  "matchesPublished": null
  },
  "source": {
   "fileName": "EOBZIP_2026_10.zip",
@@ -62,7 +63,7 @@
   "notBasePlusSixMonths": 0
  },
  "codeDefinitionsCheck": {
-  "checkedAt": "2026-12-06T16:06:49+00:00",
+  "checkedAt": "2026-12-07T02:08:21+00:00",
   "verified": true
  },
  "codeDefinitions": {
@@ -83,7 +84,7 @@
    "usedWithoutFdaDefinition": 0
   }
  },
- "datasetProcessedAt": "2026-12-06T15:18:43.501Z",
+ "datasetProcessedAt": "2026-12-07T02:08:19.743Z",
  "checks": [
   {
    "check": "published orangebook.json decodes",
@@ -102,8 +103,8 @@
   },
   {
    "check": "published dataset is the file FDA's Orange Book data page links to now",
-   "status": "PASS",
-   "detail": "FDA links EOBZIP_2026_10.zip (sha256 d4dbc9d85df4\u2026, Last-Modified Fri, 13 Nov 2026 16:03:15 GMT); published EOBZIP_2026_10.zip (sha256 d4dbc9d85df4\u2026)"
+   "status": "NOT VERIFIED",
+   "detail": "FDA's page or file could not be reached: HTTP Error 404: Not Found"
   },
   {
    "check": "FDA ZIP readable with documented layout",
@@ -193,7 +194,7 @@
   {
    "check": "dashboard figures recomputed",
    "status": "PASS",
-   "detail": "as of 2026-12-06: unexpired patents 6248, NDAs with unexpired patent 1310, NDAs with unexpired exclusivity 578"
+   "detail": "as of 2026-12-07: unexpired patents 6248, NDAs with unexpired patent 1310, NDAs with unexpired exclusivity 578"
   }
  ]
 }
