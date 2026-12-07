@@ -204,9 +204,9 @@ Instead of rewriting that history, the public repository was created as **a new 
 | Pharmaceutical data accuracy | PASS: exact record-level reconciliation, verified definitions, 31 applications checked on the rendered site |
 | Regulatory framing (no generic-entry implications) | PASS |
 | Software quality, accessibility, tests | PASS (local and GitHub CI) |
-| Automated updates | PARTIALLY VERIFIED: logic and failure handling tested locally; first GitHub runs pending |
+| Automated updates | PARTIALLY VERIFIED: logic and failure handling tested locally; first GitHub runs pending (verified on GitHub on 2026-12-07, see section 13) |
 | Privacy | PASS for the published files (section 8); development history kept private |
-| Deployment | NOT VERIFIED |
+| Deployment | NOT VERIFIED (verified on 2026-12-07, see section 13) |
 
 **Verdict:** the application and its data are ready for public release. The remaining steps are the owner's: make the repository public, enable GitHub Pages (Settings → Pages → Source: **GitHub Actions**), set the repository variables `PAGES_DEPLOY_ENABLED` and `DATA_UPDATES_ENABLED` to `true`, run **Deploy to GitHub Pages**, and run **Update FDA Orange Book data** manually with *force* ticked. Then confirm that `https://jsw2a.github.io/PharmDB/` loads, that a search and a deep-linked application page work, and that the Methodology page shows "Verified … in GitHub Actions run" with a link.
 
@@ -256,3 +256,17 @@ A final review of privacy, security, licensing, and presentation, done before th
 | Disclosure scan: telephone-number pattern added; personal terms matched as whole words | Fewer false negatives and false positives |
 
 Results (local, on the final files): lint and type-check pass; 83/83 unit tests; 49 browser tests passed and 3 skipped by design (desktop and mobile, axe WCAG 2.1 AA); `npm audit` 0 vulnerabilities; the README and technical-overview Mermaid diagrams render; all relative links in the documentation resolve. The disclosure scan of the files, every commit and its metadata, the built website, and the CI logs found no personal information. The only CI log matches were GitHub's own runner paths, its temporary-directory identifiers, and the staging repository's name.
+
+## 13. Publication (2026-12-07)
+
+The repository was made public and both gated workflows were switched on. Results on GitHub:
+
+| Check | Result |
+| --- | --- |
+| *Deploy to GitHub Pages*, started manually | Build and deploy jobs passed. All 16 files served at `jsw2a.github.io/PharmDB/` are byte-identical to a local build of the same commit |
+| Live site, signed-out visitor, desktop and phone (iPhone 13 emulation) | 17 of 17 checks passed: home and navigation, search and filters (including after reload), application deep links and reload, timeline with the patent disclaimer, compare, analytics, Methodology and Data integrity, license notices, not-found page. No failed requests, no console errors, no requests to other hosts |
+| *Update FDA Orange Book data*, started manually with *force* | Every step passed: FDA download (`EOBZIP_2026_10.zip`, sha256 `d4dbc9d85df4…`), pipeline validation, independent verifier (PASS 20, WARNING 1, NOT VERIFIED 1; products, patent rows, and exclusivity rows reconciled one-for-one with 0 missing and 0 altered; patent use code and exclusivity definitions identical to FDA's live lists), unit tests, build, commit by `github-actions[bot]`, automatic redeploy |
+| Live Methodology page after the update | Shows "Verified Dec 7, 2026 in GitHub Actions run" with a link to the run. The four published data files on the site are byte-identical to the committed ones |
+| Weekly schedule | Workflow active, schedule Mondays 07:23 UTC. No scheduled run had taken place at the time of writing |
+
+**Not verified on GitHub:** whether the published file is the one FDA's data files page links to now. From GitHub's servers that page answered "404 Not Found"; the ZIP download itself worked. The same check passed outside GitHub on the same day (FDA links `EOBZIP_2026_10.zip`, `Last-Modified` 13 Nov 2026, identical checksum). The site reports this check as not verified rather than passed.

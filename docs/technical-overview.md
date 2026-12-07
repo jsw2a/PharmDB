@@ -75,7 +75,7 @@ flowchart LR
 
 ## Automated FDA data updates
 
-**Status:** the workflow is prepared and its steps were tested locally, but it is switched off until the repository variable `DATA_UPDATES_ENABLED` is `true` and **has not yet run on GitHub**. Once enabled, `.github/workflows/update-data.yml` runs every Monday (and on demand from the Actions tab, with an optional *force* rebuild):
+**Status:** enabled. The first run on GitHub, started manually on 2026-12-07, passed every step, committed the refreshed dataset, and redeployed the site. One check could not be completed from GitHub's servers: FDA's data files page answered "404 Not Found", so the check that the published file is the one FDA links to now was recorded as *not verified* (it passed when run outside GitHub the same day). `.github/workflows/update-data.yml` runs every Monday (and on demand from the Actions tab, with an optional *force* rebuild):
 
 1. Download the Orange Book ZIP from FDA and compute its SHA-256.
 2. If the checksum matches `public/data/meta.json`, stop: there is nothing new.

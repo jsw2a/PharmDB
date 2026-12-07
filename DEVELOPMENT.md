@@ -54,7 +54,7 @@ All of the following were run in the development session against the real Octobe
 - The pipeline was run against FDA three times: a first run (code lists 404, fallback worked), a forced run after the User-Agent fix (all 2,865 referenced use codes and all exclusivity codes defined), and a normal run that correctly detected "no change".
 - Pages were screenshotted at desktop and phone sizes and reviewed; no console errors or warnings were logged.
 
-The CI workflow has since run on GitHub, in the private repository where the rebuild was developed, and passed. The deploy and data-update workflows **have not yet run on GitHub**: they are switched off until GitHub Pages is enabled (see `docs/data-pipeline.md`). See `AUDIT.md` for the audit that followed.
+The CI workflow has since run on GitHub, in the private repository where the rebuild was developed, and passed. The deploy and data-update workflows first ran on GitHub after the public release on 2026-12-07, and passed (`AUDIT.md`, section 13). See `AUDIT.md` for the audit that followed.
 
 ## Repository review before public release
 

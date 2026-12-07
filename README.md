@@ -2,7 +2,7 @@
 
 **Pharmaceutical intelligence, simplified.** A fast, verifiable research interface for the FDA Orange Book.
 
-**Website:** https://jsw2a.github.io/PharmDB/ (*pending: not yet deployed*)
+**Website:** https://jsw2a.github.io/PharmDB/
 
 PharmDB makes FDA's *Approved Drug Products with Therapeutic Equivalence Evaluations* (the Orange Book) easy to search and explore. It covers every listed NDA and ANDA product, patent, and exclusivity. The site is static and runs entirely in the browser, with no server, account, or tracking. Every value it shows comes from FDA's official data files.
 
@@ -23,7 +23,7 @@ PharmDB makes FDA's *Approved Drug Products with Therapeutic Equivalence Evaluat
 
 - **Independent verifier.** A separate Python implementation that shares no code with the data pipeline reconciled all 48,990 products, 22,599 patent rows, and 2,462 exclusivity rows one-for-one with FDA's October 2026 file. It found 0 missing or altered records.
 - **Rendered-page audit.** 31 applications were checked against FDA's raw files on the rendered site. The audit found and fixed display defects, such as truncated use code definitions ([AUDIT.md](AUDIT.md)).
-- **Weekly updates, prepared but not yet live.** A GitHub Actions workflow is built to download each new FDA release and verify it before publishing. If any check fails, the previous dataset is kept. It was tested locally but is switched off until the site is deployed, and it **has not yet run on GitHub**.
+- **Weekly updates.** A GitHub Actions workflow checks FDA every Monday, verifies any new release before publishing it, and redeploys the site. If any check fails, the previous dataset is kept. Its first run on GitHub (started manually on December 7, 2026) downloaded FDA's file, passed every record-level check, committed the result, and redeployed the site.
 
 ## How it works
 
