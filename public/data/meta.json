@@ -3,28 +3,28 @@
   "source": {
     "pageUrl": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
     "downloadUrl": "https://www.fda.gov/media/76860/download?attachment",
-    "fileName": "EOBZIP_2026_10.zip",
-    "lastModified": "2026-11-13T16:03:15.000Z",
-    "sha256": "d4dbc9d85df4fbd78c5e448f130a55b05054f529d2054a46df10735437792241",
-    "bytes": 1104034,
-    "retrievedAt": "2026-12-07T02:08:19.743Z"
+    "fileName": "EOBZIP_2026_11.zip",
+    "lastModified": "2026-12-11T17:28:09.000Z",
+    "sha256": "6fcd9fda20cbfde1f089722b80e90cb1b5ff57d772685205c68b16eef9f920da",
+    "bytes": 1110221,
+    "retrievedAt": "2026-12-15T03:52:44.962Z"
   },
   "codeDefinitions": {
     "patentUseCodesUrl": "https://www.accessdata.fda.gov/scripts/cder/ob/results_patent.cfm",
     "exclusivityCodesUrl": "https://www.accessdata.fda.gov/scripts/cder/ob/results_exclusivity.cfm",
-    "retrievedAt": "2026-12-07T02:08:19.604Z"
+    "retrievedAt": "2026-12-15T03:52:44.789Z"
   },
-  "processedAt": "2026-12-07T02:08:19.743Z",
+  "processedAt": "2026-12-15T03:52:44.962Z",
   "counts": {
-    "products": 48990,
-    "applications": 27493,
-    "ndaApplications": 5551,
-    "andaApplications": 21942,
-    "patentRows": 22599,
-    "distinctPatents": 6582,
-    "exclusivityRows": 2462,
-    "ingredients": 2764
+    "products": 49166,
+    "applications": 27568,
+    "ndaApplications": 5568,
+    "andaApplications": 22000,
+    "patentRows": 22833,
+    "distinctPatents": 6646,
+    "exclusivityRows": 2480,
+    "ingredients": 2775
   },
-  "latestApprovalDate": "2026-11-10",
-  "latestPatentSubmissionDate": "2026-11-12"
+  "latestApprovalDate": "2026-12-09",
+  "latestPatentSubmissionDate": "2026-12-10"
 }
