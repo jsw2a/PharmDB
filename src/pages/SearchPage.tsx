@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, parsePath, useNavigate, useSearchParams } from 'react-router';
 import { SearchBox } from '../components/SearchBox.tsx';
 import { CompareToggle, Container, StatusBadge, TypeBadge, WithData } from '../components/ui.tsx';
 import type { ApplType, MarketStatus } from '../data/schema.ts';
@@ -56,7 +56,10 @@ function SearchView({ db, today }: { db: Db; today: string }) {
   }, [db, today, paramKey]);
 
   const update = (changes: Record<string, string | null>, resetPage = true) => {
-    const next = new URLSearchParams(sp);
+    // HashRouter writes history synchronously but may defer rendering the new
+    // search params. Merge into the actual URL so a second filter change cannot
+    // discard the first while that render is pending (or after Back/Forward).
+    const next = new URLSearchParams(parsePath(window.location.hash.slice(1)).search);
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === '') next.delete(k);
       else next.set(k, v);

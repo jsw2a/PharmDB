@@ -128,7 +128,10 @@ export function MethodologyPage() {
             <h2 id="pipeline" className="scroll-mt-24">Processing and validation</h2>
             <ol>
               <li>Download the Orange Book ZIP from FDA and compute its SHA-256 checksum.</li>
-              <li>Compare the checksum with the published dataset. If it is unchanged, stop: nothing is republished.</li>
+              <li>
+                Compare the checksum with the published dataset. Even if the ZIP is unchanged, check FDA&rsquo;s independently
+                maintained code definitions for changes.
+              </li>
               <li>
                 Extract the three files and parse every row. The parser checks that each header matches FDA&rsquo;s documented
                 columns exactly, that every row has the right number of fields, that application numbers are six digits and
@@ -141,8 +144,9 @@ export function MethodologyPage() {
                 previous release (a guard against truncated downloads).
               </li>
               <li>
-                Download FDA&rsquo;s patent use code and exclusivity code lists. They replace the previous definitions; only if
-                FDA cannot be reached are the previous definitions kept.
+                Download FDA&rsquo;s patent use code and exclusivity code lists. Fresh, complete lists replace previous
+                definitions; if either list cannot be retrieved or appears incomplete, the previous definitions and their
+                retrieval date are kept. If neither the ZIP nor the published definitions changed, nothing is republished.
               </li>
               <li>
                 Write the output to a staging directory, read it back to confirm it decodes to the same counts, then swap it
@@ -164,10 +168,12 @@ export function MethodologyPage() {
             <h2 id="updates" className="scroll-mt-24">Automated updates</h2>
             <p>
               A GitHub Actions workflow runs every Monday and can also be started manually. It runs the pipeline above. When
-              FDA has published a new file and it passes validation and independent verification, the workflow commits the
-              new dataset to the repository and redeploys the site to GitHub Pages. When the file is unchanged, the
-              verifier still re-checks the published data against FDA&rsquo;s current file. When nothing changed, or validation fails, nothing is committed and the
-              live site keeps its current data; a failed run is visible in the repository&rsquo;s Actions tab. The
+              FDA has published a new ZIP or changed a published code definition and the dataset passes validation and
+              independent verification, the workflow commits the updated dataset to the repository and redeploys the site
+              to GitHub Pages. A code-only update keeps the original ZIP provenance but records a new processing date.
+              The verifier re-checks the published data against FDA&rsquo;s current file even when nothing changes.
+              When nothing changed, or validation fails, nothing is committed and the live site keeps its current data;
+              a failed run is visible in the repository&rsquo;s Actions tab. The
               &ldquo;Last successful update&rdquo; date shown on this site is when the current dataset was processed.
             </p>
 
@@ -274,8 +280,8 @@ export function MethodologyPage() {
             <h2 id="limitations" className="scroll-mt-24">Limitations</h2>
             <ul>
               <li>
-                PharmDB checks FDA weekly and republishes only when FDA releases a new data file, so it can lag the FDA
-                Orange Book search website.
+                PharmDB checks FDA weekly and republishes when the data file or published code definitions change, so it
+                can lag the FDA Orange Book search website.
               </li>
               <li>
                 Biological products licensed under the Public Health Service Act are not in the Orange Book; see FDA&rsquo;s
