@@ -20,7 +20,7 @@ npm run data:update
 
 | Option | Effect |
 | --- | --- |
-| *(none)* | Download from FDA; rebuild only if the file changed |
+| *(none)* | Download from FDA; rebuild if the ZIP or published code definitions changed |
 | `--force` | Rebuild even if the checksum is unchanged (e.g. after changing the parser or schema) |
 | `--zip PATH` | Use a local copy of the FDA ZIP instead of downloading |
 | `--skip-codes` | Do not download code definitions; reuse the ones in `public/data/codes.json` |
@@ -32,7 +32,7 @@ Inside a network that requires an HTTPS proxy, run Node with `NODE_USE_ENV_PROXY
 The implementation is `scripts/update-data.ts`.
 
 1. **Download.** Fetch the ZIP (three attempts with exponential backoff, 120-second timeout). The file name comes from FDA's `Content-Disposition` header (for example `EOBZIP_2026_10.zip`; anything that is not a plain file name is ignored) and the publication time from `Last-Modified`. A copy is kept in `data/raw/` (git-ignored) so the independent verifier can check the same file.
-2. **Change detection.** Compute the SHA-256 of the ZIP. If it equals `source.sha256` in `public/data/meta.json` (and the schema version is unchanged), exit with `changed=false`. Checksums are used instead of dates because they are exact and do not depend on FDA's headers.
+2. **Change detection.** Compute the SHA-256 of the ZIP. Checksums are used instead of dates because they are exact and do not depend on FDA's headers. Even when the ZIP and schema version are unchanged, continue to refresh the independently maintained code lists (unless `--skip-codes` was explicitly supplied).
 3. **Extract and parse.** Unzip in memory ([fflate](https://github.com/101arrowz/fflate)) and parse each file. Parsing fails on:
    - a header that differs from FDA's documented columns;
    - a row with the wrong number of fields;
@@ -45,7 +45,7 @@ The implementation is `scripts/update-data.ts`.
    - no duplicate application/product keys, and every product has an ingredient and trade name;
    - every patent and exclusivity row joins to a listed product (up to 0.5% orphans are tolerated as warnings; more is an error);
    - no file shrinks by more than 10% compared with the previously published dataset.
-5. **Code definitions.** Download both FDA code lists and parse their tables. Fresh lists *replace* the previous definitions, so a definition FDA corrected or withdrew is never kept. If either download fails or looks incomplete (fewer than 1,000 use codes or 20 exclusivity codes), the previous definitions are kept, `codeDefinitions.retrievedAt` keeps its old date, and a warning is logged. FDA's pages contain literal `<` and `>` in definitions (for example `EGFR<60 ML/MIN`); as in HTML, only `<` followed by a letter starts a tag. Only codes referenced by the data (plus base exclusivity codes such as `NCE`, `ODE`, `PED`) are published.
+5. **Code definitions.** Download both FDA code lists and parse their tables. Fresh lists *replace* the previous definitions, so a definition FDA corrected or withdrew is never kept. If either download fails or looks incomplete (fewer than 1,000 use codes or 20 exclusivity codes), the previous definitions are kept, `codeDefinitions.retrievedAt` keeps its old date, and a warning is logged. FDA's pages contain literal `<` and `>` in definitions (for example `EGFR<60 ML/MIN`); as in HTML, only `<` followed by a letter starts a tag. Only codes referenced by the data (plus base exclusivity codes such as `NCE`, `ODE`, `PED`) are published. If the ZIP is unchanged and these published definitions are unchanged (or could not be refreshed), exit with `changed=false` unless forced. A code-only change rebuilds and publishes the dataset with the same ZIP provenance and a new processing timestamp so the browser does not cache stale definitions.
 6. **Encode and stage.** Write `orangebook.json`, `codes.json`, and `meta.json` to `public/data.staging/`. Rows are sorted deterministically so identical input produces identical output.
 7. **Verify.** Read the staged files back, decode them, and confirm the counts match what was parsed.
 8. **Swap.** Rename `public/data` to `public/data.previous`, rename staging to `public/data`, then delete the backup. If the second rename fails, the backup is restored.
@@ -100,7 +100,7 @@ All workflows default to no permissions and grant each job only what it needs. B
 | Malformed or truncated files | Parser or validation error; nothing committed; site unchanged |
 | Code-definition pages unreachable | Pipeline warning; previous definitions kept (with their original retrieval date); the verifier records the definitions check as NOT VERIFIED and the Methodology page says so; data update proceeds |
 | Independent verification fails | Job fails before commit; site unchanged; report uploaded as an artifact |
-| FDA code definition changed without a new data file | Weekly verification fails until a manual run with *force* refreshes the definitions |
+| FDA code definition changed without a new data file | Pipeline refreshes definitions and triggers the normal independent verification, tests, build and deployment |
 | FDA's landing page links to a different file | Verification fails before commit; site unchanged; check the download URL in `scripts/update-data.ts` |
 | FDA's landing page unreachable (but the file downloaded) | Latest-release check recorded as NOT VERIFIED; update proceeds |
 | FDA changes the file format (columns, encoding, date format) | Strict parsers reject the file; nothing committed; update the parsers, the verifier, and fixtures together, then run with *force* |

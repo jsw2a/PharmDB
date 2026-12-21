@@ -45,9 +45,9 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Downloads the FDA ZIP, compares its checksum with public/data/meta.json,
-      # and only when it differs parses, validates and swaps in the new dataset.
-      # On any failure the step exits non-zero and public/data is untouched.
+      # Downloads and checks the FDA ZIP and separately maintained code lists.
+      # Rebuilds only when the ZIP or published definitions change (or forced).
+      # On pipeline failure the step exits non-zero and public/data is untouched.
       - name: Check FDA and rebuild dataset
         id: pipeline
         run: npm run data:update -- ${{ inputs.force && '--force' || '' }}

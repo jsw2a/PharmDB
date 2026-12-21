@@ -123,6 +123,78 @@ describe('code definitions (loadCodeDefinitions)', () => {
   });
 });
 
+describe('code-only pipeline updates', () => {
+  // A generated ZIP above the real validation thresholds. The rows are
+  // synthetic, used only in this test, and are never published.
+  function largeFixtureZip(): string {
+    const appNo = (i: number) => String(i + 100000);
+    const rows = (name: string, count: number, row: (i: number) => string) => [
+      readFileSync(path.join(fixtures, name), 'latin1').split(/\r?\n/)[0],
+      ...Array.from({ length: count }, (_, i) => row(i)),
+    ].join('\n') + '\n';
+    const zip = zipSync({
+      'products.txt': new TextEncoder().encode(rows('products.txt', 30_000, (i) =>
+        `TEST INGREDIENT~TABLET;ORAL~TEST PRODUCT~TEST APPLICANT~1MG~N~${appNo(i)}~001~~Jan 1, 2020~Yes~No~RX~TEST APPLICANT`)),
+      'patent.txt': new TextEncoder().encode(rows('patent.txt', 10_000, (i) =>
+        `N~${appNo(i)}~001~1234567~Jan 1, 2030~~~U-141~~`)),
+      'exclusivity.txt': new TextEncoder().encode(rows('exclusivity.txt', 1_000, (i) =>
+        `N~${appNo(i)}~001~NPP~Jan 1, 2030`)),
+    }, { level: 0 });
+    const file = path.join(work, 'EOBZIP_CODES_TEST.zip');
+    writeFileSync(file, zip);
+    return file;
+  }
+
+  it('refreshes changed definitions with the same ZIP, but does not republish for identical or unavailable lists', async () => {
+    const zip = largeFixtureZip();
+    const outDir = path.join(work, 'code-only', 'data');
+    const opts = { force: false, zip, skipCodes: false, outDir };
+    const read = (file: string) => readFileSync(path.join(outDir, file), 'utf8');
+    let useDefinition = 'OLD TEST DEFINITION';
+    let unavailable = false;
+    const useTable = () => [
+      ['U-141', useDefinition],
+      ...Array.from({ length: 1000 }, (_, i) => [`U-9${i}`, 'FILLER']),
+    ].map(([code, definition]) => `<tr><td>${code}</td><td>${definition}</td></tr>`).join('');
+    const exclTable = [
+      ['NPP', 'TEST EXCLUSIVITY'],
+      ...Array.from({ length: 30 }, (_, i) => [`Z-${i}`, 'FILLER']),
+    ].map(([code, definition]) => `<tr><td>${code}</td><td>${definition}</td></tr>`).join('');
+    const mockFetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      new Response(unavailable ? '<html>maintenance</html>' : String(url).includes('patent') ? useTable() : exclTable));
+    try {
+      expect(await run(opts)).toBe('updated');
+      const originalData = read('orangebook.json');
+      const originalMeta = JSON.parse(read('meta.json'));
+      expect(JSON.parse(read('codes.json')).patentUseCodes['U-141']).toBe(useDefinition);
+
+      // FDA corrects a definition without replacing the monthly archive.
+      useDefinition = 'CORRECTED TEST DEFINITION';
+      mockFetch.mockClear();
+      expect(await run(opts)).toBe('updated');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(read('codes.json')).patentUseCodes['U-141']).toBe(useDefinition);
+      expect(read('orangebook.json')).toBe(originalData);
+      const updatedMeta = JSON.parse(read('meta.json'));
+      expect(updatedMeta.source).toEqual(originalMeta.source);
+      expect(updatedMeta.processedAt).not.toBe(originalMeta.processedAt);
+
+      const snapshot = ['orangebook.json', 'codes.json', 'meta.json'].map(read);
+      mockFetch.mockClear();
+      expect(await run(opts)).toBe('unchanged');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(['orangebook.json', 'codes.json', 'meta.json'].map(read)).toEqual(snapshot);
+
+      unavailable = true;
+      expect(await run(opts)).toBe('unchanged');
+      expect(['orangebook.json', 'codes.json', 'meta.json'].map(read)).toEqual(snapshot);
+      expect(readdirSync(path.dirname(outDir))).toEqual(['data']);
+    } finally {
+      mockFetch.mockRestore();
+    }
+  }, 20_000);
+});
+
 describe('fileNameFromDisposition', () => {
   it('accepts FDA file names and rejects anything that is not a plain file name', () => {
     expect(fileNameFromDisposition('inline; filename=EOBZIP_2026_10.zip')).toBe('EOBZIP_2026_10.zip');
