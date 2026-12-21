@@ -1,10 +1,10 @@
 {
  "verifier": "scripts/verify_dataset.py",
- "verifiedAt": "2026-12-15T03:52:47+00:00",
+ "verifiedAt": "2026-12-21T19:56:14+00:00",
  "ranIn": {
   "kind": "github-actions",
   "workflow": "Update FDA Orange Book data",
-  "url": "https://github.com/jsw2a/PharmDB/actions/runs/49458463579"
+  "url": "https://github.com/jsw2a/PharmDB/actions/runs/50852230973"
  },
  "result": "PASS",
  "summary": {
@@ -14,7 +14,7 @@
   "NOT VERIFIED": 1
  },
  "latestRelease": {
-  "checkedAt": "2026-12-15T03:52:45+00:00",
+  "checkedAt": "2026-12-21T19:56:12+00:00",
   "pageUrl": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
   "fileName": null,
   "sha256": null,
@@ -63,13 +63,13 @@
   "notBasePlusSixMonths": 0
  },
  "codeDefinitionsCheck": {
-  "checkedAt": "2026-12-15T03:52:46+00:00",
+  "checkedAt": "2026-12-21T19:56:13+00:00",
   "verified": true
  },
  "codeDefinitions": {
   "patent use code": {
    "published": 2892,
-   "fdaList": 4685,
+   "fdaList": 4694,
    "differing": 0,
    "notOnFdaList": 0,
    "omitted": 0,
@@ -84,7 +84,7 @@
    "usedWithoutFdaDefinition": 0
   }
  },
- "datasetProcessedAt": "2026-12-15T03:52:44.962Z",
+ "datasetProcessedAt": "2026-12-21T19:56:11.413Z",
  "checks": [
   {
    "check": "published orangebook.json decodes",
@@ -184,7 +184,7 @@
   {
    "check": "patent use code definitions identical to FDA's list",
    "status": "PASS",
-   "detail": "2892 published, FDA lists 4685; differing 0, not on FDA list 0, used but omitted 0"
+   "detail": "2892 published, FDA lists 4694; differing 0, not on FDA list 0, used but omitted 0"
   },
   {
    "check": "exclusivity code definitions identical to FDA's list",
@@ -194,7 +194,7 @@
   {
    "check": "dashboard figures recomputed",
    "status": "PASS",
-   "detail": "as of 2026-12-15: unexpired patents 6299, NDAs with unexpired patent 1312, NDAs with unexpired exclusivity 582"
+   "detail": "as of 2026-12-21: unexpired patents 6284, NDAs with unexpired patent 1312, NDAs with unexpired exclusivity 581"
   }
  ]
 }

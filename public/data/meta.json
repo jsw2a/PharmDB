@@ -12,9 +12,9 @@
   "codeDefinitions": {
     "patentUseCodesUrl": "https://www.accessdata.fda.gov/scripts/cder/ob/results_patent.cfm",
     "exclusivityCodesUrl": "https://www.accessdata.fda.gov/scripts/cder/ob/results_exclusivity.cfm",
-    "retrievedAt": "2026-12-15T03:52:44.789Z"
+    "retrievedAt": "2026-12-21T19:56:11.246Z"
   },
-  "processedAt": "2026-12-15T03:52:44.962Z",
+  "processedAt": "2026-12-21T19:56:11.413Z",
   "counts": {
     "products": 49166,
     "applications": 27568,
