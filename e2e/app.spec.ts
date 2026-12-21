@@ -89,10 +89,47 @@ test('filters narrow results and are reflected in the URL', async ({ page }) => 
   await expect(page.getByRole('region', { name: 'Search results' }).getByTitle(/Abbreviated New Drug Application/).filter({ visible: true })).toHaveCount(0);
   await page.getByLabel('Application type').selectOption('A');
   await page.getByLabel('Marketing status').selectOption('DISCN');
-  await expect(page).toHaveURL(/status=DISCN/);
+  await expect(page).toHaveURL(/type=A&status=DISCN/);
   const count = await resultLinks(page).count();
   expect(count).toBeGreaterThan(0);
   await expect(page.getByText(/^\d+ applications? matching/)).toBeVisible();
+});
+
+test('rapid filter changes compose and survive browser history navigation', async ({ page }) => {
+  await page.goto('#/search?q=rosuvastatin');
+  if (isMobile(page)) await page.getByRole('button', { name: /Filters/ }).click();
+  const type = page.getByLabel('Application type');
+  const status = page.getByLabel('Marketing status');
+  await expect(type).toBeVisible();
+
+  // Dispatch both changes together, before the router's deferred render catches up.
+  await page.evaluate(() => {
+    for (const [id, value] of [['f-type', 'A'], ['f-status', 'DISCN']]) {
+      const select = document.getElementById(id) as HTMLSelectElement;
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await expect(page).toHaveURL(/q=rosuvastatin&type=A&status=DISCN/);
+  await expect(type).toHaveValue('A');
+  await expect(status).toHaveValue('DISCN');
+  await expect(resultLinks(page).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Search results' }).getByTitle(/^New Drug Application/).filter({ visible: true })).toHaveCount(0);
+
+  await page.goBack();
+  await expect(type).toHaveValue('A');
+  await expect(status).toHaveValue('');
+  await page.goForward();
+  await expect(type).toHaveValue('A');
+  await expect(status).toHaveValue('DISCN');
+  await page.reload();
+  if (isMobile(page)) await page.getByRole('button', { name: /Filters/ }).click();
+  await expect(type).toHaveValue('A');
+  await expect(status).toHaveValue('DISCN');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/#\/search\?q=rosuvastatin$/);
+  await expect(type).toHaveValue('');
+  await expect(status).toHaveValue('');
 });
 
 test('sortable columns update aria-sort', async ({ page }) => {
@@ -143,6 +180,8 @@ test('methodology lists sources and the dataset checksum', async ({ page }) => {
     'href',
     'https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files',
   );
+  await expect(page.getByText(/Even if the ZIP is unchanged, check FDA/)).toBeVisible();
+  await expect(page.getByText(/A code-only update keeps the original ZIP provenance/)).toBeVisible();
 });
 
 test('unknown routes and applications show not found', async ({ page }) => {
