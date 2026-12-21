@@ -1,7 +1,7 @@
 /**
  * PharmDB data pipeline.
  *
- *   npm run data:update                 # download, and rebuild only if FDA published a new file
+ *   npm run data:update                 # download, and rebuild if the FDA ZIP or code definitions changed
  *   npm run data:update -- --force      # rebuild even if the file is unchanged
  *   npm run data:update -- --zip FILE   # build from a local copy of the FDA ZIP (offline)
  *   npm run data:update -- --skip-codes # keep existing code definitions instead of fetching them
@@ -194,6 +194,14 @@ export async function loadCodeDefinitions(
   return { codes, retrievedAt: retrievedAt ?? null };
 }
 
+/** Compare dictionary contents, not JSON key ordering or retrieval timestamps. */
+function sameDefinitions(a: CodeDefinitions, b: CodeDefinitions): boolean {
+  const sameMap = (x: Record<string, string>, y: Record<string, string>) =>
+    Object.keys(x).length === Object.keys(y).length &&
+    Object.keys(x).every((key) => Object.hasOwn(y, key) && x[key] === y[key]);
+  return sameMap(a.patentUseCodes, b.patentUseCodes) && sameMap(a.exclusivityCodes, b.exclusivityCodes);
+}
+
 function latest(values: (string | null)[]): string | null {
   let max: string | null = null;
   for (const v of values) if (v && (!max || v > max)) max = v;
@@ -240,12 +248,16 @@ async function runInner(opts: Options, OUT_DIR: string, STAGING_DIR: string, PRE
   const sha256 = createHash('sha256').update(zipBytes).digest('hex');
   log(`file ${fileName ?? '(unnamed)'} - ${zipBytes.length} bytes - sha256 ${sha256}`);
 
-  // 2. Change detection.
-  if (!opts.force && previousMeta?.source.sha256 === sha256 && previousMeta.schemaVersion === SCHEMA_VERSION) {
-    log('FDA file is identical to the published dataset; nothing to do.');
-    summary(`No new Orange Book data. Published file \`${previousMeta.source.fileName}\` (sha256 \`${sha256.slice(0, 12)}…\`) is current.`);
+  // 2. The ZIP and the separately maintained FDA code lists can change independently.
+  const zipUnchanged = previousMeta?.source.sha256 === sha256 && previousMeta.schemaVersion === SCHEMA_VERSION;
+  const unchanged = (reason: string): 'unchanged' => {
+    log(reason);
+    summary(reason);
     setOutput('changed', 'false');
     return 'unchanged';
+  };
+  if (zipUnchanged && !opts.force && opts.skipCodes) {
+    return unchanged('FDA ZIP is unchanged; code refresh explicitly skipped.');
   }
 
   // 3. Parse and validate.
@@ -267,12 +279,22 @@ async function runInner(opts: Options, OUT_DIR: string, STAGING_DIR: string, PRE
 
   // 4. Code definitions.
   const { codes, retrievedAt } = await loadCodeDefinitions(dataset, opts.skipCodes, previousCodes);
+  if (zipUnchanged && !opts.force) {
+    if (retrievedAt === null) {
+      return unchanged('FDA ZIP is unchanged; code lists could not be refreshed. Keeping published data.');
+    }
+    if (previousCodes && sameDefinitions(codes, previousCodes)) {
+      return unchanged('FDA ZIP and published code definitions are unchanged.');
+    }
+    log('FDA ZIP is unchanged, but published code definitions have changed; rebuilding dataset.');
+  }
 
   // 5. Encode and stage.
   const encoded = encodeDataset(dataset);
   const meta: DatasetMeta = {
     schemaVersion: SCHEMA_VERSION,
-    source: {
+    // Retain the source provenance for a code-only update; the ZIP is byte-identical.
+    source: zipUnchanged && !opts.force && previousMeta ? previousMeta.source : {
       pageUrl: SOURCE.pageUrl,
       downloadUrl: SOURCE.downloadUrl,
       fileName,
@@ -322,7 +344,7 @@ async function runInner(opts: Options, OUT_DIR: string, STAGING_DIR: string, PRE
   log(`published ${fileName ?? 'dataset'} to public/data`);
   summary(
     [
-      `### Orange Book data updated`,
+      zipUnchanged && !opts.force ? '### Orange Book code definitions updated' : '### Orange Book data updated',
       `- Source file: \`${fileName}\` (sha256 \`${sha256.slice(0, 12)}…\`)`,
       `- Products: ${counts.products.toLocaleString('en-US')} · Applications: ${counts.applications.toLocaleString('en-US')}`,
       `- Patent rows: ${counts.patentRows.toLocaleString('en-US')} (${counts.distinctPatents.toLocaleString('en-US')} distinct patents)`,
